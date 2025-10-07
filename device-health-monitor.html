@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Device Health Monitor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .content {
+            padding: 32px;
+        }
+
+        .workflow-section {
+            margin-bottom: 32px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #374151;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .device-input {
+            background: #f9fafb;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-field label {
+            font-weight: 500;
+            color: #374151;
+        }
+
+        .input-field input, .input-field select {
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+
+        .input-field input:focus, .input-field select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: center;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+        }
+
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+
+        .step-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s;
+        }
+
+        .step-card.running {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .step-card.success {
+            border-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .step-card.error {
+            border-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #374151;
+        }
+
+        .step-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-pending {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .status-running {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+
+        .status-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-error {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .step-details {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .results {
+            margin-top: 32px;
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 24px;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+
+        .metric-label {
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .metric-value.success {
+            color: #10b981;
+        }
+
+        .metric-value.error {
+            color: #ef4444;
+        }
+
+        .log-container {
+            margin-top: 24px;
+            background: #1f2937;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            color: #d1d5db;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            margin-bottom: 8px;
+            padding: 4px 0;
+        }
+
+        .log-entry.info {
+            color: #60a5fa;
+        }
+
+        .log-entry.success {
+            color: #34d399;
+        }
+
+        .log-entry.error {
+            color: #f87171;
+        }
+
+        .log-entry.warning {
+            color: #fbbf24;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid #f3f4f6;
+            border-radius: 50%;
+            border-top-color: #4f46e5;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .workflow-steps {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Network Device Health Monitor</h1>
+            <p>Automated device reachability, uptime, and health monitoring</p>
+        </div>
+
+        <div class="content">
+            <!-- Device Configuration Section -->
+            <div class="workflow-section">
+                <h2 class="section-title">
+                    <span>📋</span>
+                    Device Configuration
+                </h2>
+                
+                <div class="device-input">
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label for="deviceIP">Device IP Address</label>
+                            <input type="text" id="deviceIP" placeholder="192.168.1.1" value="8.8.8.8">
+                        </div>
+                        <div class="input-field">
+                            <label for="deviceType">Device Type</label>
+                            <select id="deviceType">
+                                <option value="router">Router</option>
+                                <option value="switch">Switch</option>
+                                <option value="server">Server</option>
+                                <option value="firewall">Firewall</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="input-group">
+                        <div class="input-field">
+                            <label for="snmpCommunity">SNMP Community (optional)</label>
+                            <input type="text" id="snmpCommunity" placeholder="public">
+                        </div>
+                        <div class="input-field">
+                            <label for="checkInterval">Check Interval (seconds)</label>
+                            <input type="number" id="checkInterval" value="30" min="5" max="300">
+                        </div>
+                    </div>
+                    
+                    <div style="display: flex; gap: 12px; margin-top: 16px;">
+                        <button id="startMonitoring" class="btn">
+                            <span class="spinner hidden" id="startSpinner"></span>
+                            🚀 Start Health Check
+                        </button>
+                        <button id="stopMonitoring" class="btn btn-secondary" disabled>
+                            ⏹️ Stop Monitoring
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workflow Steps -->
+            <div class="workflow-section">
+                <h2 class="section-title">
+                    <span>🔄</span>
+                    Workflow Execution
+                </h2>
+                
+                <div class="workflow-steps">
+                    <div class="step-card" id="step1">
+                        <div class="step-header">
+                            <div class="step-title">1. Check Device Reachability</div>
+                            <div class="step-status status-pending" id="status1">Pending</div>
+                        </div>
+                        <div class="step-details" id="details1">
+                            Ping device to verify network connectivity
+                        </div>
+                    </div>
+                    
+                    <div class="step-card" id="step2">
+                        <div class="step-header">
+                            <div class="step-title">2. Check Device Uptime</div>
+                            <div class="step-status status-pending" id="status2">Pending</div>
+                        </div>
+                        <div class="step-details" id="details2">
+                            Query system uptime via SNMP or API
+                        </div>
+                    </div>
+                    
+                    <div class="step-card" id="step3">
+                        <div class="step-header">
+                            <div class="step-title">3. SNMP Availability Check</div>
+                            <div class="step-status status-pending" id="status3">Pending</div>
+                        </div>
+                        <div class="step-details" id="details3">
+                            Test SNMP connectivity and response
+                        </div>
+                    </div>
+                    
+                    <div class="step-card" id="step4">
+                        <div class="step-header">
+                            <div class="step-title">4. Verify Scheduled Changes</div>
+                            <div class="step-status status-pending" id="status4">Pending</div>
+                        </div>
+                        <div class="step-details" id="details4">
+                            Check for any scheduled maintenance windows
+                        </div>
+                    </div>
+                    
+                    <div class="step-card" id="step5">
+                        <div class="step-header">
+                            <div class="step-title">5. Run OOB Test</div>
+                            <div class="step-status status-pending" id="status5">Pending</div>
+                        </div>
+                        <div class="step-details" id="details5">
+                            Execute out-of-band connectivity test
+                        </div>
+                    </div>
+                    
+                    <div class="step-card" id="step6">
+                        <div class="step-header">
+                            <div class="step-title">6. Generate Report</div>
+                            <div class="step-status status-pending" id="status6">Pending</div>
+                        </div>
+                        <div class="step-details" id="details6">
+                            Compile health status and create ticket if needed
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="workflow-section">
+                <h2 class="section-title">
+                    <span>📊</span>
+                    Monitoring Results
+                </h2>
+                
+                <div class="results hidden" id="resultsSection">
+                    <div class="results-grid">
+                        <div class="metric-card">
+                            <div class="metric-value" id="pingLatency">--</div>
+                            <div class="metric-label">Ping Latency (ms)</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="uptimeValue">--</div>
+                            <div class="metric-label">Device Uptime</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="availabilityPercent">--</div>
+                            <div class="metric-label">Availability (%)</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="healthScore">--</div>
+                            <div class="metric-label">Health Score</div>
+                        </div>
+                    </div>
+                    
+                    <div class="log-container">
+                        <div id="logOutput">
+                            <div class="log-entry info">[INFO] Device health monitoring initialized</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class DeviceHealthMonitor {
+            constructor() {
+                this.isMonitoring = false;
+                this.monitoringInterval = null;
+                this.currentStep = 0;
+                this.results = {
+                    pingLatency: 0,
+                    uptime: 0,
+                    availability: 100,
+                    healthScore: 100
+                };
+                
+                this.initializeEventListeners();
+            }
+
+            initializeEventListeners() {
+                document.getElementById('startMonitoring').addEventListener('click', () => this.startMonitoring());
+                document.getElementById('stopMonitoring').addEventListener('click', () => this.stopMonitoring());
+            }
+
+            async startMonitoring() {
+                if (this.isMonitoring) return;
+                
+                this.isMonitoring = true;
+                document.getElementById('startMonitoring').disabled = true;
+                document.getElementById('stopMonitoring').disabled = false;
+                document.getElementById('startSpinner').classList.remove('hidden');
+                document.getElementById('resultsSection').classList.remove('hidden');
+                
+                const deviceIP = document.getElementById('deviceIP').value;
+                const deviceType = document.getElementById('deviceType').value;
+                
+                this.logMessage('info', `Starting health check for ${deviceType} at ${deviceIP}`);
+                
+                // Execute workflow steps
+                await this.executeWorkflow(deviceIP, deviceType);
+                
+                // Start continuous monitoring
+                const interval = parseInt(document.getElementById('checkInterval').value) * 1000;
+                this.monitoringInterval = setInterval(() => {
+                    if (this.isMonitoring) {
+                        this.executeWorkflow(deviceIP, deviceType);
+                    }
+                }, interval);
+            }
+
+            stopMonitoring() {
+                this.isMonitoring = false;
+                document.getElementById('startMonitoring').disabled = false;
+                document.getElementById('stopMonitoring').disabled = true;
+                document.getElementById('startSpinner').classList.add('hidden');
+                
+                if (this.monitoringInterval) {
+                    clearInterval(this.monitoringInterval);
+                    this.monitoringInterval = null;
+                }
+                
+                this.logMessage('warning', 'Health monitoring stopped');
+                this.resetWorkflowSteps();
+            }
+
+            async executeWorkflow(deviceIP, deviceType) {
+                const steps = [
+                    () => this.checkDeviceReachability(deviceIP),
+                    () => this.checkDeviceUptime(deviceIP),
+                    () => this.checkSNMPAvailability(deviceIP),
+                    () => this.verifyScheduledChanges(deviceIP),
+                    () => this.runOOBTest(deviceIP),
+                    () => this.generateReport(deviceIP, deviceType)
+                ];
+
+                for (let i = 0; i < steps.length; i++) {
+                    if (!this.isMonitoring) break;
+                    
+                    await this.executeStep(i + 1, steps[i]);
+                    await this.delay(500); // Brief delay between steps
+                }
+            }
+
+            async executeStep(stepNumber, stepFunction) {
+                // Set step to running
+                this.updateStepStatus(stepNumber, 'running', 'Executing...');
+                
+                try {
+                    const result = await stepFunction();
+                    this.updateStepStatus(stepNumber, 'success', result.message);
+                    return result;
+                } catch (error) {
+                    this.updateStepStatus(stepNumber, 'error', error.message);
+                    this.logMessage('error', `Step ${stepNumber} failed: ${error.message}`);
+                    throw error;
+                }
+            }
+
+            async checkDeviceReachability(deviceIP) {
+                // Simulate ping test (in real implementation, this would use actual network calls)
+                await this.delay(1000);
+                
+                const latency = Math.random() * 50 + 10; // Simulate 10-60ms latency
+                const success = Math.random() > 0.1; // 90% success rate
+                
+                if (success) {
+                    this.results.pingLatency = Math.round(latency);
+                    document.getElementById('pingLatency').textContent = Math.round(latency);
+                    document.getElementById('pingLatency').className = 'metric-value success';
+                    this.logMessage('success', `Device ${deviceIP} is reachable (${Math.round(latency)}ms)`);
+                    return { success: true, message: `Reachable (${Math.round(latency)}ms)` };
+                } else {
+                    document.getElementById('pingLatency').textContent = 'TIMEOUT';
+                    document.getElementById('pingLatency').className = 'metric-value error';
+                    this.logMessage('error', `Device ${deviceIP} is not reachable`);
+                    throw new Error('Device not reachable');
+                }
+            }
+
+            async checkDeviceUptime(deviceIP) {
+                await this.delay(800);
+                
+                const uptimeDays = Math.floor(Math.random() * 365) + 1;
+                const uptimeHours = Math.floor(Math.random() * 24);
+                
+                this.results.uptime = uptimeDays;
+                const uptimeText = `${uptimeDays}d ${uptimeHours}h`;
+                document.getElementById('uptimeValue').textContent = uptimeText;
+                document.getElementById('uptimeValue').className = 'metric-value success';
+                
+                this.logMessage('success', `Device uptime: ${uptimeText}`);
+                return { success: true, message: `Uptime: ${uptimeText}` };
+            }
+
+            async checkSNMPAvailability(deviceIP) {
+                await this.delay(600);
+                
+                const community = document.getElementById('snmpCommunity').value || 'public';
+                const success = Math.random() > 0.2; // 80% success rate
+                
+                if (success) {
+                    this.logMessage('success', `SNMP responding with community: ${community}`);
+                    return { success: true, message: `SNMP available (${community})` };
+                } else {
+                    this.logMessage('warning', 'SNMP not responding, trying alternate methods');
+                    return { success: true, message: 'SNMP unavailable, using alternatives' };
+                }
+            }
+
+            async verifyScheduledChanges(deviceIP) {
+                await this.delay(400);
+                
+                const hasScheduledChanges = Math.random() > 0.8; // 20% chance of scheduled changes
+                
+                if (hasScheduledChanges) {
+                    this.logMessage('warning', 'Scheduled maintenance window detected');
+                    return { success: true, message: 'Maintenance window scheduled' };
+                } else {
+                    this.logMessage('info', 'No scheduled changes found');
+                    return { success: true, message: 'No scheduled changes' };
+                }
+            }
+
+            async runOOBTest(deviceIP) {
+                await this.delay(1200);
+                
+                const oobSuccess = Math.random() > 0.15; // 85% success rate
+                
+                if (oobSuccess) {
+                    this.logMessage('success', 'Out-of-band connectivity verified');
+                    return { success: true, message: 'OOB connectivity verified' };
+                } else {
+                    this.logMessage('error', 'OOB connectivity failed');
+                    throw new Error('OOB connectivity failed');
+                }
+            }
+
+            async generateReport(deviceIP, deviceType) {
+                await this.delay(500);
+                
+                // Calculate overall health score
+                const availability = Math.max(0, Math.min(100, 100 - (this.results.pingLatency > 100 ? 20 : 0)));
+                this.results.availability = availability;
+                this.results.healthScore = Math.round((availability + (this.results.uptime > 30 ? 100 : 50)) / 2);
+                
+                document.getElementById('availabilityPercent').textContent = availability + '%';
+                document.getElementById('availabilityPercent').className = availability > 95 ? 'metric-value success' : 'metric-value error';
+                
+                document.getElementById('healthScore').textContent = this.results.healthScore;
+                document.getElementById('healthScore').className = this.results.healthScore > 90 ? 'metric-value success' : 'metric-value error';
+                
+                const reportMessage = `Health report generated - Score: ${this.results.healthScore}%`;
+                this.logMessage('info', reportMessage);
+                
+                // Simulate ticket creation if health score is low
+                if (this.results.healthScore < 80) {
+                    this.logMessage('warning', 'Health score below threshold - Creating support ticket');
+                }
+                
+                return { success: true, message: `Report generated (Score: ${this.results.healthScore}%)` };
+            }
+
+            updateStepStatus(stepNumber, status, message) {
+                const stepCard = document.getElementById(`step${stepNumber}`);
+                const statusElement = document.getElementById(`status${stepNumber}`);
+                const detailsElement = document.getElementById(`details${stepNumber}`);
+                
+                // Update card class
+                stepCard.className = `step-card ${status}`;
+                
+                // Update status badge
+                statusElement.className = `step-status status-${status}`;
+                statusElement.textContent = status.charAt(0).toUpperCase() + status.slice(1);
+                
+                // Update details
+                detailsElement.textContent = message;
+            }
+
+            resetWorkflowSteps() {
+                for (let i = 1; i <= 6; i++) {
+                    const stepCard = document.getElementById(`step${i}`);
+                    const statusElement = document.getElementById(`status${i}`);
+                    const detailsElement = document.getElementById(`details${i}`);
+                    
+                    stepCard.className = 'step-card';
+                    statusElement.className = 'step-status status-pending';
+                    statusElement.textContent = 'Pending';
+                    
+                    // Reset to original descriptions
+                    const originalDetails = [
+                        'Ping device to verify network connectivity',
+                        'Query system uptime via SNMP or API',
+                        'Test SNMP connectivity and response',
+                        'Check for any scheduled maintenance windows',
+                        'Execute out-of-band connectivity test',
+                        'Compile health status and create ticket if needed'
+                    ];
+                    detailsElement.textContent = originalDetails[i - 1];
+                }
+            }
+
+            logMessage(type, message) {
+                const logOutput = document.getElementById('logOutput');
+                const timestamp = new Date().toLocaleTimeString();
+                const logEntry = document.createElement('div');
+                logEntry.className = `log-entry ${type}`;
+                logEntry.textContent = `[${timestamp}] [${type.toUpperCase()}] ${message}`;
+                
+                logOutput.appendChild(logEntry);
+                logOutput.scrollTop = logOutput.scrollHeight;
+                
+                // Keep only last 50 log entries
+                while (logOutput.children.length > 50) {
+                    logOutput.removeChild(logOutput.firstChild);
+                }
+            }
+
+            delay(ms) {
+                return new Promise(resolve => setTimeout(resolve, ms));
+            }
+        }
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', () => {
+            new DeviceHealthMonitor();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,480 @@
+/* Azure AI Foundry Chat Interface Styles */
+:root {
+    --azure-primary: #0078d4;
+    --azure-bg: #f3f2f1;
+    --azure-border: #d1d1d1;
+    --azure-text: #323130;
+    --azure-light-blue: #deecf9;
+    --azure-green: #0e700e;
+    --azure-light-green: #f3f9f3;
+    --white: #ffffff;
+    --shadow: 0 1px 2px rgba(0,0,0,0.1);
+    --shadow-hover: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Roboto', sans-serif;
+    background: var(--azure-bg);
+    height: 100vh;
+    overflow: hidden;
+}
+
+.azure-chat-container {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    background: var(--white);
+    border: 1px solid var(--azure-border);
+    max-width: 100%;
+}
+
+/* Header */
+.azure-chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--white);
+    border-bottom: 1px solid var(--azure-border);
+    min-height: 60px;
+}
+
+.agent-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.agent-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--azure-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 16px;
+}
+
+.agent-details h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--azure-text);
+    margin-bottom: 2px;
+}
+
+.connection-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--azure-green);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--azure-green);
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.header-btn {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--azure-text);
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.header-btn:hover {
+    background: var(--azure-bg);
+}
+
+/* Messages Container */
+.azure-messages-container {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    background: var(--white);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.message {
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+}
+
+.message.user {
+    align-items: flex-end;
+}
+
+.message.assistant {
+    align-items: flex-start;
+}
+
+.message-bubble {
+    max-width: 80%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.message.user .message-bubble {
+    background: var(--azure-light-blue);
+    color: var(--azure-text);
+    border-bottom-right-radius: 4px;
+}
+
+.message.assistant .message-bubble {
+    background: var(--azure-light-green);
+    color: var(--azure-text);
+    border-bottom-left-radius: 4px;
+}
+
+.message-time {
+    font-size: 11px;
+    color: #666;
+    margin-top: 4px;
+    padding: 0 4px;
+}
+
+/* Message Content Styling */
+.message-bubble p {
+    margin: 0 0 8px 0;
+    line-height: 1.4;
+}
+
+.message-bubble p:last-child {
+    margin-bottom: 0;
+}
+
+.message-bubble ul {
+    margin: 8px 0;
+    padding-left: 20px;
+}
+
+.message-bubble ul li {
+    margin-bottom: 4px;
+}
+
+.message-bubble strong {
+    font-weight: 600;
+}
+
+/* Action Buttons in Messages */
+.message-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.action-btn {
+    padding: 8px 16px;
+    border: 1px solid var(--azure-primary);
+    background: var(--white);
+    color: var(--azure-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    background: var(--azure-primary);
+    color: white;
+}
+
+.action-btn.selected {
+    background: var(--azure-primary);
+    color: white;
+}
+
+/* Typing Indicator */
+.typing-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+}
+
+.typing-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.typing-dots span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--azure-primary);
+    animation: typing 1.4s infinite;
+}
+
+.typing-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.typing-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0%, 80%, 100% { opacity: 0.3; }
+    40% { opacity: 1; }
+}
+
+/* Input Area */
+.azure-input-container {
+    border-top: 1px solid var(--azure-border);
+    background: var(--white);
+    padding: 16px;
+}
+
+.input-wrapper {
+    display: flex;
+    gap: 8px;
+    align-items: flex-end;
+}
+
+#messageInput {
+    flex: 1;
+    border: 1px solid var(--azure-border);
+    border-radius: 4px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.4;
+    resize: none;
+    min-height: 40px;
+    max-height: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#messageInput:focus {
+    border-color: var(--azure-primary);
+}
+
+.send-button {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: var(--azure-primary);
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: background-color 0.2s;
+}
+
+.send-button:disabled {
+    background: var(--azure-border);
+    cursor: not-allowed;
+}
+
+.send-button:not(:disabled):hover {
+    background: #106ebe;
+}
+
+.input-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 8px;
+    font-size: 12px;
+    color: #666;
+}
+
+.powered-by {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.powered-by i {
+    color: #ff6b6b;
+}
+
+/* Quick Actions Bar */
+.quick-actions-bar {
+    display: flex;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--azure-bg);
+    border-top: 1px solid var(--azure-border);
+    overflow-x: auto;
+}
+
+.quick-action-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border: 1px solid var(--azure-border);
+    background: var(--white);
+    color: var(--azure-text);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    white-space: nowrap;
+    transition: all 0.2s;
+}
+
+.quick-action-btn:hover {
+    border-color: var(--azure-primary);
+    color: var(--azure-primary);
+}
+
+.quick-action-btn i {
+    font-size: 14px;
+}
+
+/* Device Input Form */
+.device-input-form {
+    background: var(--azure-light-blue);
+    border: 1px solid var(--azure-primary);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+}
+
+.device-input-form label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--azure-text);
+}
+
+.device-input-form input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid var(--azure-border);
+    border-radius: 4px;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.device-input-form input:focus {
+    outline: none;
+    border-color: var(--azure-primary);
+}
+
+/* Success/Error Messages */
+.success-message {
+    background: var(--azure-light-green);
+    border: 1px solid var(--azure-green);
+    color: var(--azure-green);
+    padding: 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+.error-message {
+    background: #fdf2f2;
+    border: 1px solid #dc3545;
+    color: #dc3545;
+    padding: 12px;
+    border-radius: 4px;
+    margin: 8px 0;
+}
+
+/* Email Notification */
+.email-notification {
+    background: var(--azure-light-blue);
+    border: 1px solid var(--azure-primary);
+    border-radius: 8px;
+    padding: 16px;
+    margin: 12px 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.email-notification i {
+    font-size: 24px;
+    color: var(--azure-primary);
+}
+
+.email-notification-content {
+    flex: 1;
+}
+
+.email-notification h4 {
+    margin: 0 0 4px 0;
+    color: var(--azure-text);
+}
+
+.email-notification p {
+    margin: 0;
+    font-size: 14px;
+    color: #666;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .azure-chat-header {
+        padding: 8px 12px;
+    }
+    
+    .azure-messages-container {
+        padding: 12px;
+    }
+    
+    .message-bubble {
+        max-width: 90%;
+    }
+    
+    .quick-actions-bar {
+        padding: 8px 12px;
+    }
+    
+    .quick-action-btn {
+        font-size: 12px;
+        padding: 6px 10px;
+    }
+}
+
+/* Scrollbar Styling */
+.azure-messages-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.azure-messages-container::-webkit-scrollbar-track {
+    background: var(--azure-bg);
+}
+
+.azure-messages-container::-webkit-scrollbar-thumb {
+    background: var(--azure-border);
+    border-radius: 3px;
+}
+
+.azure-messages-container::-webkit-scrollbar-thumb:hover {
+    background: #999;
+}

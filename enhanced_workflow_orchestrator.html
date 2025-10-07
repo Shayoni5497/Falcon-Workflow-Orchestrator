@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Workflow Orchestrator with Weather</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #4F46E5;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .weather-widget {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(79, 70, 229, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            font-size: 0.9rem;
+        }
+
+        .weather-temp {
+            font-weight: bold;
+            color: #4F46E5;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #4F46E5;
+            color: white;
+        }
+
+        .btn-success {
+            background: #10B981;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6B7280;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .main-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 300px 1fr 320px;
+            gap: 2rem;
+            min-height: calc(100vh - 100px);
+        }
+
+        .sidebar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .sidebar h3 {
+            margin-bottom: 1rem;
+            color: #1F2937;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-list {
+            list-style: none;
+        }
+
+        .action-item {
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: #F3F4F6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .action-item:hover {
+            background: #E0E7FF;
+            color: #4F46E5;
+            transform: translateX(5px);
+        }
+
+        .action-item.active {
+            background: #4F46E5;
+            color: white;
+        }
+
+        .workflow-canvas {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .canvas-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid #E5E7EB;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .canvas-controls {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .control-btn {
+            padding: 0.5rem;
+            background: #F3F4F6;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #6B7280;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: #E0E7FF;
+            color: #4F46E5;
+        }
+
+        .workflow-area {
+            height: 600px;
+            position: relative;
+            background: 
+                radial-gradient(circle at 25px 25px, rgba(79, 70, 229, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 75px 75px, rgba(79, 70, 229, 0.05) 2px, transparent 2px);
+            background-size: 100px 100px;
+        }
+
+        .info-panel {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            height: fit-content;
+        }
+
+        .weather-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+        }
+
+        .weather-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .weather-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .weather-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .weather-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.25rem;
+        }
+
+        .weather-label {
+            font-size: 0.8rem;
+            opacity: 0.8;
+        }
+
+        .alert-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .alert-warning {
+            background: #FEF3C7;
+            border-left: 4px solid #F59E0B;
+            color: #92400E;
+        }
+
+        .alert-info {
+            background: #DBEAFE;
+            border-left: 4px solid #3B82F6;
+            color: #1E40AF;
+        }
+
+        .alert-success {
+            background: #D1FAE5;
+            border-left: 4px solid #10B981;
+            color: #065F46;
+        }
+
+        .device-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #F9FAFB;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 0.5rem;
+        }
+
+        .status-online { background: #10B981; }
+        .status-offline { background: #EF4444; }
+        .status-warning { background: #F59E0B; }
+
+        .workflow-node {
+            position: absolute;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 1rem;
+            min-width: 120px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .workflow-node:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .workflow-node.start {
+            background: #4F46E5;
+            color: white;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .workflow-node.check {
+            background: #06B6D4;
+            color: white;
+            top: 150px;
+            left: 30%;
+        }
+
+        .workflow-node.condition {
+            background: #F59E0B;
+            color: white;
+            top: 250px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .workflow-node.action {
+            background: #10B981;
+            color: white;
+            top: 350px;
+            left: 20%;
+        }
+
+        .workflow-node.end {
+            background: #8B5CF6;
+            color: white;
+            top: 450px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .loading {
+            display: none;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.9);
+            padding: 2rem;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4F46E5;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .execute-panel {
+            background: #F8FAFC;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .execute-btn {
+            width: 100%;
+            justify-content: center;
+            font-size: 1rem;
+            padding: 1rem;
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+                gap: 1rem;
+            }
+            
+            .sidebar, .info-panel {
+                order: 2;
+            }
+            
+            .workflow-canvas {
+                order: 1;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-project-diagram"></i>
+                Enhanced Workflow Orchestrator
+            </div>
+            
+            <div class="header-controls">
+                <div class="weather-widget" id="weatherWidget">
+                    <i class="fas fa-cloud-sun"></i>
+                    <span class="weather-temp" id="weatherTemp">--°C</span>
+                    <span id="weatherDesc">Loading...</span>
+                </div>
+                
+                <button class="btn btn-success" onclick="executeWorkflow()">
+                    <i class="fas fa-play"></i>
+                    Execute Workflow
+                </button>
+                
+                <button class="btn btn-primary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <h3><i class="fas fa-tasks"></i> Workflow Actions</h3>
+            <ul class="action-list">
+                <li class="action-item active" data-action="device-health">
+                    <i class="fas fa-heartbeat"></i>
+                    Check Device Health
+                </li>
+                <li class="action-item" data-action="reachability">
+                    <i class="fas fa-network-wired"></i>
+                    Test Reachability
+                </li>
+                <li class="action-item" data-action="uptime">
+                    <i class="fas fa-clock"></i>
+                    Check Uptime
+                </li>
+                <li class="action-item" data-action="performance">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Performance Monitor
+                </li>
+                <li class="action-item" data-action="weather-check">
+                    <i class="fas fa-cloud-rain"></i>
+                    Weather Impact
+                </li>
+                <li class="action-item" data-action="alert-check">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Alert Analysis
+                </li>
+            </ul>
+
+            <div class="execute-panel">
+                <h4>Quick Execute</h4>
+                <button class="btn btn-primary execute-btn" onclick="executeDeviceCheck()">
+                    <i class="fas fa-bolt"></i>
+                    Run Device Check
+                </button>
+            </div>
+        </aside>
+
+        <main class="workflow-canvas">
+            <div class="canvas-header">
+                <h2><i class="fas fa-sitemap"></i> Workflow Canvas</h2>
+                <div class="canvas-controls">
+                    <button class="control-btn" onclick="zoomIn()" title="Zoom In">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                    <button class="control-btn" onclick="zoomOut()" title="Zoom Out">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <button class="control-btn" onclick="fitToScreen()" title="Fit to Screen">
+                        <i class="fas fa-expand-arrows-alt"></i>
+                    </button>
+                    <button class="control-btn" onclick="exportWorkflow()" title="Export">
+                        <i class="fas fa-download"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="workflow-area" id="workflowArea">
+                <!-- Workflow nodes -->
+                <div class="workflow-node start">
+                    <i class="fas fa-play"></i>
+                    <div>Start</div>
+                </div>
+                
+                <div class="workflow-node check">
+                    <i class="fas fa-network-wired"></i>
+                    <div>Check Device<br>Reachability</div>
+                </div>
+                
+                <div class="workflow-node check" style="left: 60%; top: 150px;">
+                    <i class="fas fa-clock"></i>
+                    <div>Check Device<br>Uptime</div>
+                </div>
+                
+                <div class="workflow-node condition">
+                    <i class="fas fa-question-circle"></i>
+                    <div>Condition<br>Check</div>
+                </div>
+                
+                <div class="workflow-node action">
+                    <i class="fas fa-envelope"></i>
+                    <div>Send Email<br>Alert</div>
+                </div>
+                
+                <div class="workflow-node action" style="left: 60%; top: 350px;">
+                    <i class="fas fa-cogs"></i>
+                    <div>Execute<br>Recovery</div>
+                </div>
+                
+                <div class="workflow-node end">
+                    <i class="fas fa-stop"></i>
+                    <div>End</div>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Executing workflow...</p>
+            </div>
+        </main>
+
+        <aside class="info-panel">
+            <div class="weather-section">
+                <div class="weather-header">
+                    <h3><i class="fas fa-cloud-sun"></i> Weather Conditions</h3>
+                    <button class="btn btn-secondary" onclick="updateWeather()" style="padding: 0.5rem; font-size: 0.8rem;">
+                        <i class="fas fa-sync"></i>
+                    </button>
+                </div>
+                
+                <div class="weather-details">
+                    <div class="weather-item">
+                        <div class="weather-value" id="temp">22°C</div>
+                        <div class="weather-label">Temperature</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="weather-value" id="humidity">65%</div>
+                        <div class="weather-label">Humidity</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="weather-value" id="wind">15 km/h</div>
+                        <div class="weather-label">Wind Speed</div>
+                    </div>
+                    <div class="weather-item">
+                        <div class="weather-value" id="precipitation">0 mm</div>
+                        <div class="weather-label">Rain</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert-section">
+                <h3><i class="fas fa-bell"></i> System Alerts</h3>
+                <div id="alertsContainer">
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle"></i>
+                        <div>
+                            <strong>All devices online</strong><br>
+                            Network health check passed
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>Weather risk detected</strong><br>
+                            High humidity may affect equipment
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3><i class="fas fa-server"></i> Device Status</h3>
+                <div id="deviceStatusContainer">
+                    <div class="device-status">
+                        <div>
+                            <span class="status-indicator status-online"></span>
+                            CORE-SW-01
+                        </div>
+                        <small>98.5% uptime</small>
+                    </div>
+                    
+                    <div class="device-status">
+                        <div>
+                            <span class="status-indicator status-warning"></span>
+                            EDGE-RTR-01
+                        </div>
+                        <small>High temp</small>
+                    </div>
+                    
+                    <div class="device-status">
+                        <div>
+                            <span class="status-indicator status-online"></span>
+                            ACCESS-SW-01
+                        </div>
+                        <small>99.2% uptime</small>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        // Weather API integration
+        class WeatherService {
+            constructor() {
+                this.baseUrl = 'https://api.open-meteo.com/v1';
+                // Default location (New York)
+                this.lat = 40.7128;
+                this.lon = -74.0060;
+            }
+
+            async getCurrentWeather() {
+                try {
+                    const params = new URLSearchParams({
+                        latitude: this.lat,
+                        longitude: this.lon,
+                        current: 'temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,weather_code',
+                        timezone: 'auto'
+                    });
+
+                    const response = await fetch(`${this.baseUrl}/forecast?${params}`);
+                    const data = await response.json();
+                    
+                    return {
+                        temperature: Math.round(data.current.temperature_2m),
+                        humidity: Math.round(data.current.relative_humidity_2m),
+                        precipitation: data.current.precipitation,
+                        windSpeed: Math.round(data.current.wind_speed_10m),
+                        weatherCode: data.current.weather_code
+                    };
+                } catch (error) {
+                    console.error('Weather API error:', error);
+                    return null;
+                }
+            }
+
+            getWeatherDescription(code) {
+                const codes = {
+                    0: 'Clear sky',
+                    1: 'Mainly clear',
+                    2: 'Partly cloudy',
+                    3: 'Overcast',
+                    45: 'Foggy',
+                    48: 'Rime fog',
+                    51: 'Light drizzle',
+                    61: 'Light rain',
+                    80: 'Rain showers',
+                    95: 'Thunderstorm'
+                };
+                return codes[code] || 'Unknown';
+            }
+        }
+
+        // Initialize services
+        const weatherService = new WeatherService();
+
+        // Update weather display
+        async function updateWeather() {
+            const weather = await weatherService.getCurrentWeather();
+            if (weather) {
+                // Update header widget
+                document.getElementById('weatherTemp').textContent = `${weather.temperature}°C`;
+                document.getElementById('weatherDesc').textContent = weatherService.getWeatherDescription(weather.weatherCode);
+
+                // Update detailed weather panel
+                document.getElementById('temp').textContent = `${weather.temperature}°C`;
+                document.getElementById('humidity').textContent = `${weather.humidity}%`;
+                document.getElementById('wind').textContent = `${weather.windSpeed} km/h`;
+                document.getElementById('precipitation').textContent = `${weather.precipitation} mm`;
+
+                // Generate weather-based alerts
+                generateWeatherAlerts(weather);
+            }
+        }
+
+        function generateWeatherAlerts(weather) {
+            const alertsContainer = document.getElementById('alertsContainer');
+            let weatherAlerts = '';
+
+            // Check for weather-related risks
+            if (weather.temperature > 35) {
+                weatherAlerts += `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-thermometer-full"></i>
+                        <div>
+                            <strong>High temperature alert</strong><br>
+                            ${weather.temperature}°C may affect equipment cooling
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (weather.humidity > 80) {
+                weatherAlerts += `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-tint"></i>
+                        <div>
+                            <strong>High humidity detected</strong><br>
+                            ${weather.humidity}% humidity may cause condensation
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (weather.precipitation > 5) {
+                weatherAlerts += `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-cloud-rain"></i>
+                        <div>
+                            <strong>Heavy precipitation</strong><br>
+                            ${weather.precipitation}mm rain - check outdoor equipment
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (weather.windSpeed > 50) {
+                weatherAlerts += `
+                    <div class="alert alert-warning">
+                        <i class="fas fa-wind"></i>
+                        <div>
+                            <strong>High wind speeds</strong><br>
+                            ${weather.windSpeed} km/h may affect wireless links
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (weatherAlerts) {
+                // Keep existing alerts and add weather alerts
+                const existingAlerts = alertsContainer.innerHTML;
+                alertsContainer.innerHTML = weatherAlerts + existingAlerts;
+            }
+        }
+
+        // Workflow execution functions
+        function executeWorkflow() {
+            showLoading(true);
+            
+            // Simulate workflow execution
+            setTimeout(() => {
+                showLoading(false);
+                addAlert('success', 'Workflow executed successfully', 'All device checks completed');
+                updateDeviceStatus();
+            }, 3000);
+        }
+
+        function executeDeviceCheck() {
+            showLoading(true);
+            
+            // Simulate device check
+            setTimeout(async () => {
+                showLoading(false);
+                
+                // Update weather data
+                await updateWeather();
+                
+                addAlert('info', 'Device check completed', 'Health status updated with weather correlation');
+                updateDeviceStatus();
+            }, 2000);
+        }
+
+        function showLoading(show) {
+            const loading = document.getElementById('loading');
+            loading.classList.toggle('active', show);
+        }
+
+        function addAlert(type, title, message) {
+            const alertsContainer = document.getElementById('alertsContainer');
+            const alertClass = type === 'success' ? 'alert-success' : 
+                              type === 'warning' ? 'alert-warning' : 'alert-info';
+            
+            const icon = type === 'success' ? 'check-circle' : 
+                        type === 'warning' ? 'exclamation-triangle' : 'info-circle';
+            
+            const alertHtml = `
+                <div class="alert ${alertClass}">
+                    <i class="fas fa-${icon}"></i>
+                    <div>
+                        <strong>${title}</strong><br>
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            alertsContainer.insertAdjacentHTML('afterbegin', alertHtml);
+        }
+
+        function updateDeviceStatus() {
+            // Simulate random device status updates
+            const devices = document.querySelectorAll('.device-status');
+            devices.forEach(device => {
+                const indicator = device.querySelector('.status-indicator');
+                const statuses = ['status-online', 'status-warning', 'status-offline'];
+                const randomStatus = statuses[Math.floor(Math.random() * 3)];
+                
+                indicator.className = 'status-indicator ' + randomStatus;
+            });
+        }
+
+        function refreshData() {
+            updateWeather();
+            executeDeviceCheck();
+        }
+
+        // Canvas control functions
+        function zoomIn() {
+            console.log('Zoom in');
+        }
+
+        function zoomOut() {
+            console.log('Zoom out');
+        }
+
+        function fitToScreen() {
+            console.log('Fit to screen');
+        }
+
+        function exportWorkflow() {
+            console.log('Export workflow');
+        }
+
+        // Action list interactivity
+        document.addEventListener('DOMContentLoaded', function() {
+            const actionItems = document.querySelectorAll('.action-item');
+            
+            actionItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    // Remove active class from all items
+                    actionItems.forEach(i => i.classList.remove('active'));
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Execute corresponding action
+                    const action = this.dataset.action;
+                    console.log('Executing action:', action);
+                });
+            });
+
+            // Initial weather load
+            updateWeather();
+            
+            // Refresh weather every 5 minutes
+            setInterval(updateWeather, 5 * 60 * 1000);
+        });
+    </script>
+</body>
+</html>
